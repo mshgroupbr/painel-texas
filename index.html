@@ -1043,18 +1043,19 @@ let sorteioListenerOn = false;
 // ══════════════════════
 //  LOGIN
 // ══════════════════════
+var SENHA_LIBERADOR_CAIXA = '0800'; // liberador de comanda (modo Caixa)
 function onSenhaInput() {
   const v = document.getElementById('login-input').value;
   for (let i = 0; i < 6; i++) {
     document.getElementById('d' + i).classList.toggle('filled', i < v.length);
   }
   document.getElementById('login-error').textContent = '';
-  if (v.length === 6) verificarSenha();
+  if (v.length === 6 || v === SENHA_LIBERADOR_CAIXA) verificarSenha();
 }
 
 function verificarSenha() {
   const v = document.getElementById('login-input').value;
-  if (v === SENHA_CAIXA) { abrirCaixa(); return; }
+  if (v === SENHA_CAIXA || v === SENHA_LIBERADOR_CAIXA) { abrirCaixa(); return; }
   if (v === SENHA) {
     document.getElementById('login-screen').style.display = 'none';
     document.getElementById('app').style.display = 'block';
