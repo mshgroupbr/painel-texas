@@ -2533,8 +2533,9 @@ function ctDesfazer(){
   var ks=Object.keys(ctEv); if(!ks.length) return;
   var last=ks.reduce(function(a,b){ return (ctEv[b].ts||0)>(ctEv[a].ts||0)?b:a; });
   var nomes={h:'Homem',m:'Mulher',c:'Criança',o:'Outros'};
+  var nm=nomes[ctEv[last].t];
   db.ref('contador/'+ctDia+'/'+last).remove();
-  var s=document.getElementById('ct-snack'); s.textContent='Desfeito: '+nomes[ctEv[last].t]; s.style.display='block'; setTimeout(function(){ s.style.display='none'; },1800);
+  var s=document.getElementById('ct-snack'); s.textContent='Desfeito: '+nm; s.style.display='block'; setTimeout(function(){ s.style.display='none'; },1800);
 }
 function ctAbrirSenha(){ var p=document.getElementById('ct-pw'); p.classList.add('open'); var i=document.getElementById('ct-pw-in'); i.value=''; document.getElementById('ct-pw-er').textContent=''; setTimeout(function(){ i.focus(); },100); }
 function ctFecharSenha(){ document.getElementById('ct-pw').classList.remove('open'); }
