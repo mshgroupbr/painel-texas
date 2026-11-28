@@ -647,6 +647,7 @@
       <span class="header-badge">Gerência</span>
       <button class="notif-btn" title="Notificações" id="notif-btn">🔔<span class="notif-badge" id="notif-badge"></span></button>
       <button class="btn-hostess" onclick="abrirHostess()">🎟️ Hostess</button>
+<button class="btn-hostess" onclick="abrirContador()">👥 Contador</button>
       <button class="btn-sair" onclick="sair()">Sair</button>
     </div>
   </header>
@@ -875,7 +876,8 @@
     <div class="h-stat al" id="h-box-alertas" style="display:none"><div class="n" id="h-n-alertas">0</div><div class="l">⏰ +6h dentro</div></div>
   </div>
   <div class="h-actions">
-    <button class="h-btn h-primary" onclick="hAbrirScanner()">📷 Escanear comanda</button>
+    <button class="h-btn" onclick="abrirContador()">👥 Contador</button>
+<button class="h-btn h-primary" onclick="hAbrirScanner()">📷 Escanear comanda</button>
     <input id="h-num" type="tel" inputmode="numeric" maxlength="3" placeholder="Nº" onkeydown="if(event.key==='Enter') hOkNum()">
     <button class="h-btn" onclick="hOkNum()">OK</button>
     <button class="h-btn" id="h-fila-btn" onclick="hFilaAbrir()">⏳ Fila de espera <b id="h-fila-n"></b></button>
@@ -2452,6 +2454,95 @@ function cRenderLista() {
     }
   }, true);
 })();
+</script>
+<style>
+#ct-screen{display:none;position:fixed;inset:0;z-index:170;background:var(--verde-escuro);flex-direction:column}
+#ct-screen.open{display:flex}
+.ct-top{display:flex;align-items:center;justify-content:space-between;gap:.6rem;padding:.8rem 1rem;background:var(--verde);border-bottom:1px solid rgba(139,33,49,.25)}
+.ct-tit{font-family:'Bevan',serif;color:var(--dourado);font-size:1.05rem;text-align:center;flex:1}
+.ct-tit small{display:block;font-family:'Inter',sans-serif;font-size:.5rem;letter-spacing:.2em;text-transform:uppercase;color:var(--cinza);margin-top:2px}
+.ct-total{text-align:center;padding:.7rem 0 .2rem;font-family:'Bevan',serif;font-size:2.6rem;color:var(--areia);line-height:1}
+.ct-total small{display:block;font-family:'Inter',sans-serif;font-size:.55rem;letter-spacing:.2em;text-transform:uppercase;color:var(--cinza);margin-top:.3rem}
+.ct-grid{flex:1;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:.7rem;padding:.7rem}
+.ct-b{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.3rem;border:2px solid rgba(244,234,217,.18);border-radius:16px;background:var(--verde);color:var(--areia);cursor:pointer;font-family:'Inter',sans-serif;-webkit-tap-highlight-color:transparent;user-select:none;transition:transform .08s,background .15s}
+.ct-b:active,.ct-b.hit{transform:scale(.96);background:var(--dourado);border-color:var(--dourado-claro)}
+.ct-b .e{font-size:clamp(2.6rem,12vw,4.5rem);line-height:1}
+.ct-b .l{font-size:clamp(.95rem,4vw,1.4rem);font-weight:600;letter-spacing:.05em}
+.ct-b .n{font-family:'Bevan',serif;font-size:clamp(1.6rem,7vw,2.6rem);color:var(--areia)}
+.ct-bar{display:flex;gap:.5rem;padding:0 .7rem calc(.8rem + env(safe-area-inset-bottom));align-items:center}
+.ct-bar .h-btn{flex:1}
+#ct-s{position:fixed;right:6px;bottom:6px;width:20px;height:20px;border:none;border-radius:50%;background:transparent;color:var(--cinza);opacity:.3;font:700 10px 'Inter',sans-serif;cursor:pointer;z-index:175;padding:0}
+#ct-pw{display:none;position:fixed;inset:0;z-index:180;background:rgba(0,0,0,.8);align-items:center;justify-content:center;padding:1rem}
+#ct-pw.open{display:flex}
+#ct-pw .bx{background:var(--verde);border:1px solid rgba(139,33,49,.4);border-radius:10px;padding:1.4rem;width:100%;max-width:300px;text-align:center}
+#ct-pw input{width:100%;margin:.8rem 0 .4rem;padding:.7rem;font-size:18px;text-align:center;background:rgba(244,234,217,.07);border:1px solid rgba(139,33,49,.35);color:var(--areia);letter-spacing:.3em;border-radius:6px}
+#ct-pw .er{min-height:1rem;color:var(--vermelho);font-size:.7rem;margin-bottom:.5rem}
+#ct-love{display:none;position:fixed;inset:0;z-index:190;background:radial-gradient(circle at 50% 40%,#7a1530 0,#3b0a1a 55%,#1a0509 100%);flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:1.5rem}
+#ct-love.open{display:flex}
+#ct-love .t{font-family:'Bevan',serif;color:#ffe3ea;font-size:clamp(2rem,9vw,3.6rem);line-height:1.15;letter-spacing:.03em;text-shadow:0 0 24px rgba(255,120,150,.6)}
+#ct-love .h{font-size:clamp(5rem,28vw,10rem);margin-top:1rem;display:inline-block;animation:ctBeat 1s ease-in-out infinite;filter:drop-shadow(0 0 22px rgba(255,80,120,.7))}
+#ct-love .x{position:absolute;top:12px;right:14px;background:none;border:none;color:#ffe3ea;opacity:.5;font-size:1.6rem;cursor:pointer}
+@keyframes ctBeat{0%,100%{transform:scale(1)}15%{transform:scale(1.22)}30%{transform:scale(1)}45%{transform:scale(1.15)}60%{transform:scale(1)}}
+</style>
+<div id="ct-screen">
+<div class="ct-top"><button class="h-btn" onclick="fecharContador()">← Voltar</button><div class="ct-tit">Contador<small>Entrada de clientes</small></div><button class="h-btn" onclick="ctDesfazer()">↩ Desfazer</button></div>
+<div class="ct-total"><span id="ct-tot">0</span><small>Total da noite</small></div>
+<div class="ct-grid">
+<div class="ct-b" onclick="ctAdd('h',this)"><div class="e">👨</div><div class="l">Homem</div><div class="n" id="ct-n-h">0</div></div>
+<div class="ct-b" onclick="ctAdd('m',this)"><div class="e">👩</div><div class="l">Mulher</div><div class="n" id="ct-n-m">0</div></div>
+<div class="ct-b" onclick="ctAdd('c',this)"><div class="e">🧒</div><div class="l">Criança</div><div class="n" id="ct-n-c">0</div></div>
+<div class="ct-b" onclick="ctAdd('o',this)"><div class="e">🌈</div><div class="l">Outros</div><div class="n" id="ct-n-o">0</div></div>
+</div>
+<button id="ct-s" onclick="ctAbrirSenha()" title="">S</button>
+</div>
+<div id="ct-pw"><div class="bx"><div style="font-family:'Bevan',serif;color:var(--dourado);font-size:1.1rem">Stephanie</div><input id="ct-pw-in" type="password" autocomplete="off" placeholder="senha" onkeydown="if(event.key==='Enter')ctConfirmarSenha()"><div class="er" id="ct-pw-er"></div><div style="display:flex;gap:.5rem"><button class="h-btn h-primary" style="flex:1" onclick="ctConfirmarSenha()">Entrar</button><button class="h-btn" style="flex:1" onclick="ctFecharSenha()">Cancelar</button></div></div></div>
+<div id="ct-love"><button class="x" onclick="document.getElementById('ct-love').classList.remove('open')">✕</button><div class="t">TE AMO<br>STEPHANIE</div><div class="h">💓</div></div>
+<div id="ct-snack" style="display:none;position:fixed;left:50%;bottom:70px;transform:translateX(-50%);background:var(--dourado);color:#fff;padding:.6rem 1.1rem;border-radius:20px;font-size:.8rem;z-index:178"></div>
+<script>
+var ctDia=null, ctRef=null, ctEv={};
+function ctGarante(){
+  var d=hDiaKey();
+  if(d!==ctDia || !ctRef){
+    if(ctRef) ctRef.off();
+    ctDia=d; ctRef=db.ref('contador/'+d);
+    ctRef.on('value', function(s){ ctEv=s.val()||{}; ctRender(); });
+  }
+}
+function abrirContador(){
+  document.getElementById('ct-screen').classList.add('open');
+  document.body.style.overflow='hidden';
+  ctGarante(); ctRender();
+}
+function fecharContador(){
+  document.getElementById('ct-screen').classList.remove('open');
+  if(!(document.getElementById('hostess-screen')||{classList:{contains:function(){return false;}}}).classList.contains('open')) document.body.style.overflow='';
+}
+function ctRender(){
+  var c={h:0,m:0,c:0,o:0};
+  Object.keys(ctEv).forEach(function(k){ var t=ctEv[k]&&ctEv[k].t; if(c[t]!==undefined) c[t]++; });
+  ['h','m','c','o'].forEach(function(t){ var e=document.getElementById('ct-n-'+t); if(e) e.textContent=c[t]; });
+  var tot=c.h+c.m+c.c+c.o, te=document.getElementById('ct-tot'); if(te) te.textContent=tot;
+}
+function ctAdd(t,el){
+  ctGarante();
+  db.ref('contador/'+ctDia).push({t:t,ts:Date.now()});
+  try{ if(navigator.vibrate) navigator.vibrate(25); }catch(e){}
+  if(el){ el.classList.add('hit'); setTimeout(function(){ el.classList.remove('hit'); },120); }
+}
+function ctDesfazer(){
+  var ks=Object.keys(ctEv); if(!ks.length) return;
+  var last=ks.reduce(function(a,b){ return (ctEv[b].ts||0)>(ctEv[a].ts||0)?b:a; });
+  var nomes={h:'Homem',m:'Mulher',c:'Criança',o:'Outros'};
+  db.ref('contador/'+ctDia+'/'+last).remove();
+  var s=document.getElementById('ct-snack'); s.textContent='Desfeito: '+nomes[ctEv[last].t]; s.style.display='block'; setTimeout(function(){ s.style.display='none'; },1800);
+}
+function ctAbrirSenha(){ var p=document.getElementById('ct-pw'); p.classList.add('open'); var i=document.getElementById('ct-pw-in'); i.value=''; document.getElementById('ct-pw-er').textContent=''; setTimeout(function(){ i.focus(); },100); }
+function ctFecharSenha(){ document.getElementById('ct-pw').classList.remove('open'); }
+function ctConfirmarSenha(){
+  var v=(document.getElementById('ct-pw-in').value||'').trim().toUpperCase();
+  if(v==='RAFA'){ ctFecharSenha(); document.getElementById('ct-love').classList.add('open'); }
+  else { document.getElementById('ct-pw-er').textContent='Senha incorreta'; document.getElementById('ct-pw-in').value=''; }
+}
 </script>
 </body>
 </html>
