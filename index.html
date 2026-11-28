@@ -2491,7 +2491,7 @@ function cRenderLista() {
 <div class="ct-b" onclick="ctAdd('h',this)"><div class="e">👨</div><div class="l">Homem</div><div class="n" id="ct-n-h">0</div></div>
 <div class="ct-b" onclick="ctAdd('m',this)"><div class="e">👩</div><div class="l">Mulher</div><div class="n" id="ct-n-m">0</div></div>
 <div class="ct-b" onclick="ctAdd('c',this)"><div class="e">🧒</div><div class="l">Criança</div><div class="n" id="ct-n-c">0</div></div>
-<div class="ct-b" onclick="ctAdd('o',this)"><div class="e">🌈</div><div class="l">Outros</div><div class="n" id="ct-n-o">0</div></div>
+<div class="ct-b" onclick="ctAdd('o',this)"><div class="e" style="font-size:clamp(4rem,20vw,7rem)">🌈</div><div class="n" id="ct-n-o">0</div></div>
 </div>
 <button id="ct-s" onclick="ctAbrirSenha()" title="">S</button>
 </div>
@@ -2532,7 +2532,7 @@ function ctAdd(t,el){
 function ctDesfazer(){
   var ks=Object.keys(ctEv); if(!ks.length) return;
   var last=ks.reduce(function(a,b){ return (ctEv[b].ts||0)>(ctEv[a].ts||0)?b:a; });
-  var nomes={h:'Homem',m:'Mulher',c:'Criança',o:'Outros'};
+  var nomes={h:'Homem',m:'Mulher',c:'Criança',o:'🌈'};
   var nm=nomes[ctEv[last].t];
   db.ref('contador/'+ctDia+'/'+last).remove();
   var s=document.getElementById('ct-snack'); s.textContent='Desfeito: '+nm; s.style.display='block'; setTimeout(function(){ s.style.display='none'; },1800);
